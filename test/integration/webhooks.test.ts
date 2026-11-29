@@ -1,4 +1,5 @@
 import { describe, it, assert } from "../testrunner.ts";
+import { Buffer } from "node:buffer";
 import { readFileSync } from "node:fs";
 import { sign } from "@octokit/webhooks-methods";
 
@@ -38,6 +39,30 @@ describe("Webhooks", () => {
       pushEventPayloadString,
       await sign(secret, pushEventPayloadString),
     );
+  });
+
+  it("verifies the original UTF-8 payload containing multibyte characters", async () => {
+    const webhooks = new Webhooks({ secret: "mysecret" });
+    const rawBody = Buffer.from('{"text":"😊 café 漢字"}', "utf8");
+    const payload = rawBody.toString("utf8");
+    const signature =
+      "sha256=e519dabe8bd9a7ac9cd0f5ad66534f622a329d1f75c696267c6f8fbb09f541ef";
+
+    assert((await webhooks.sign(payload)) === signature);
+    assert(await webhooks.verify(payload, signature));
+    assert(!(await webhooks.verify(payload.replace("😊", "😃"), signature)));
+
+    let receivedPayload: unknown;
+    webhooks.onAny((event) => {
+      receivedPayload = event.payload;
+    });
+    await webhooks.verifyAndReceive({
+      id: "1",
+      name: "ping",
+      payload,
+      signature,
+    });
+    assert(JSON.stringify(receivedPayload) === payload);
   });
 
   it("webhooks.verifyAndReceive({ ...event, signature }) with string payload", async () => {

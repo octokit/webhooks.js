@@ -68,6 +68,43 @@ runtimes.forEach((runtimeCase) => {
       closeTestServer();
     });
 
+    it("verifies and receives a UTF-8 payload containing an emoji", async () => {
+      const webhooks = new Webhooks({ secret: "mysecret" });
+      const payload = '{"text":"😊 café 漢字"}';
+      const signature =
+        "sha256=e519dabe8bd9a7ac9cd0f5ad66534f622a329d1f75c696267c6f8fbb09f541ef";
+      let receivedPayload: unknown;
+      webhooks.onAny((event) => {
+        receivedPayload = event.payload;
+      });
+
+      const { port, closeTestServer } = await instantiateTestServer(
+        runtime,
+        target,
+        webhooks,
+      );
+      try {
+        const response = await fetch(
+          `http://localhost:${port}/api/github/webhooks`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-GitHub-Delivery": "1",
+              "X-GitHub-Event": "ping",
+              "X-Hub-Signature-256": signature,
+            },
+            body: payload,
+          },
+        );
+
+        assert(response.status === 200);
+        assert(JSON.stringify(receivedPayload) === payload);
+      } finally {
+        closeTestServer();
+      }
+    });
+
     it("Handles invalid Content-Type", async () => {
       const webhooks = new Webhooks({
         secret: "mySecret",
