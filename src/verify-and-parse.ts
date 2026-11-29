@@ -22,9 +22,12 @@ export async function verifyAndParse(
   if (!matchesSignature) {
     const error = new Error(
       "[@octokit/webhooks] signature does not match event payload and secret",
-    );
+    ) as WebhookError;
 
-    return Object.assign(error, { event, status: 400 }) as WebhookError;
+    error.event = event;
+    error.status = 400;
+
+    return error;
   }
 
   let payload: EmitterWebhookEvent["payload"];

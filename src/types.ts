@@ -68,15 +68,19 @@ export interface State extends Options<any> {
 /**
  * Error object with optional properties coming from `octokit.request` errors
  */
-export type WebhookError = Error & Partial<RequestError>;
+export type WebhookError = Error &
+  Partial<RequestError> & {
+    event?: EmitterWebhookEventWithStringPayloadAndSignature | undefined;
+  };
 
 export interface AggregateWebhookError extends AggregateError {
   errors: WebhookError[];
 }
 
 // todo: rename to "EmitterErrorEvent"
-export interface WebhookEventHandlerError<TTransformed = unknown>
-  extends AggregateWebhookError {
+export interface WebhookEventHandlerError<
+  TTransformed = unknown,
+> extends AggregateWebhookError {
   event: TTransformed extends unknown
     ? EmitterWebhookEvent
     : EmitterWebhookEvent & TTransformed;
