@@ -135,6 +135,121 @@ describe("when a handler throws an error", () => {
   });
 });
 
+describe("primitive handler failures", () => {
+  for (const mode of ["throw", "reject"]) {
+    for (const reason of [
+      null,
+      undefined,
+      "oops",
+      42,
+      false,
+      12n,
+      Symbol("oops"),
+    ]) {
+      it(`aggregates ${mode} with ${String(reason)}`, async () => {
+        const eventHandler = createEventHandler({});
+        const event: EmitterWebhookEvent = {
+          id: "123",
+          name: "push",
+          payload: pushEventPayload,
+        };
+        const notifications: WebhookEventHandlerError[] = [];
+        eventHandler.onError((error) => notifications.push(error));
+        eventHandler.on("push", () => {
+          if (mode === "throw") {
+            throw reason;
+          }
+          return Promise.reject(reason);
+        });
+
+        let caught: unknown;
+        try {
+          await eventHandler.receive(event);
+        } catch (error) {
+          caught = error;
+        }
+
+        assertError<WebhookEventHandlerError>(caught, AggregateError);
+        assert(caught.message === String(reason));
+        assert(caught.event === event);
+        assert(caught.errors.length === 1);
+        const failure = caught.errors[0];
+        assert(failure instanceof Error);
+        assert(failure.message === String(reason));
+        assert(Object.hasOwn(failure, "cause"));
+        assert(failure.cause === reason);
+        assert(Object.is(failure.event, event));
+        assert(notifications.length === 1);
+        assert(notifications[0] === caught);
+      });
+    }
+  }
+
+  for (const { label, reason } of [
+    { label: "Error", reason: new Error("oops", { cause: "original cause" }) },
+    { label: "error-like object", reason: { message: "oops", status: 418 } },
+    {
+      label: "callable error-like object",
+      reason: Object.assign(() => {}, { message: "oops", status: 418 }),
+    },
+  ]) {
+    it(`preserves an existing ${label}`, async () => {
+      const eventHandler = createEventHandler({});
+      eventHandler.on("push", () => Promise.reject(reason));
+
+      let caught: unknown;
+      try {
+        await eventHandler.receive({
+          id: "123",
+          name: "push",
+          payload: pushEventPayload,
+        });
+      } catch (error) {
+        caught = error;
+      }
+
+      assertError<WebhookEventHandlerError>(caught, AggregateError);
+      assert(caught.message === "oops");
+      assert(caught.errors.length === 1);
+      assert(caught.errors[0] === reason);
+    });
+  }
+
+  it("waits for other handlers before reporting all failures", async () => {
+    const eventHandler = createEventHandler({});
+    const ordinaryError = new Error("other failure");
+    let completed = false;
+    let reportedAfterCompletion = false;
+    eventHandler.on("push", () => Promise.reject(null));
+    eventHandler.on("push", () => Promise.reject(ordinaryError));
+    eventHandler.on("push", async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+      completed = true;
+    });
+    eventHandler.onError(() => {
+      reportedAfterCompletion = completed;
+    });
+
+    let caught: unknown;
+    try {
+      await eventHandler.receive({
+        id: "123",
+        name: "push",
+        payload: pushEventPayload,
+      });
+    } catch (error) {
+      caught = error;
+    }
+
+    assertError<WebhookEventHandlerError>(caught, AggregateError);
+    assert(caught.errors.length === 2);
+    assert(caught.errors.some((error) => error === ordinaryError));
+    assert(caught.errors.some((error) => error.cause === null));
+    assert(reportedAfterCompletion);
+  });
+});
+
 it("options.transform", async () => {
   let assertsCounted = 0;
 

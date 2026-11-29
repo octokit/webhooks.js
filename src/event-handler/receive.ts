@@ -76,7 +76,15 @@ export function receiverHandle(
         return handler(event);
       })
 
-      .catch((error) => errors.push(Object.assign(error, { event })));
+      .catch((error) => {
+        if (
+          error === null ||
+          (typeof error !== "object" && typeof error !== "function")
+        ) {
+          error = new Error(String(error), { cause: error });
+        }
+        errors.push(Object.assign(error, { event }));
+      });
   });
 
   return Promise.all(promises).then(() => {

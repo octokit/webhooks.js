@@ -437,6 +437,8 @@ webhooks.onError(handler);
 
 If a webhook event handler throws an error or returns a promise that rejects, an error event is triggered. You can use this handler for logging or reporting events. The passed error object has a .event property which has all information on the event.
 
+Thrown or rejected primitive values, including `null` and `undefined`, are wrapped in `Error` objects in the aggregate's `.errors` array. Each wrapper retains the original value as its `.cause` and the webhook event as its `.event`.
+
 Asynchronous `error` event handler are not blocking the `.receive()` method from completing.
 
 <table width="100%">
