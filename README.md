@@ -212,6 +212,11 @@ webhooks.verify(eventPayload, signature);
 
 Returns `true` or `false`. Throws error if `eventPayload` or `signature` not passed.
 
+Pass the original request body decoded as UTF-8, without parsing and
+reserializing the JSON. For example, if your framework provides a raw `Buffer`,
+use `request.rawBody.toString("utf8")`. Parsing and reserializing can change the
+bytes used to compute the signature, including whitespace or Unicode escapes.
+
 The `verify` method can be imported as static method from [`@octokit/webhooks-methods`](https://github.com/octokit/webhooks-methods.js/#readme).
 
 ### webhooks.verifyAndReceive()

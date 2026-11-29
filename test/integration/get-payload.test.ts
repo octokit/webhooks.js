@@ -71,6 +71,19 @@ describe("getPayload", () => {
     assert((await promise) === "ݔ");
   });
 
+  it("preserves an emoji split across request chunks", async () => {
+    const request = new EventEmitter();
+    const promise = getPayload(request);
+    const payload = new TextEncoder().encode('{"text":"😊"}');
+
+    for (const byte of payload) {
+      request.emit("data", new Uint8Array([byte]));
+    }
+    request.emit("end");
+
+    assert((await promise) === '{"text":"😊"}');
+  });
+
   it("resolves with the body, if passed via the request", async () => {
     const request = new EventEmitter();
     // @ts-ignore body is not part of EventEmitter, which we are using
