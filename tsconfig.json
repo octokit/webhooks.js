@@ -6,6 +6,8 @@
     "erasableSyntaxOnly": true,
     "esModuleInterop": true,
     "declaration": true,
+    "rootDir": "./src",
+    "types": ["node"],
     "outDir": "pkg/dist-types",
     "emitDeclarationOnly": true,
     "sourceMap": true
