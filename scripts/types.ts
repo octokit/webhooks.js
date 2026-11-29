@@ -446,9 +446,7 @@ export type SchemaObject = {
       type: "array";
       prefixItems?: SchemaObject | ReferenceObject;
       items?:
-        | SchemaObject
-        | ReferenceObject
-        | (SchemaObject | ReferenceObject)[];
+        SchemaObject | ReferenceObject | (SchemaObject | ReferenceObject)[];
       minItems?: number;
       maxItems?: number;
     }
@@ -458,10 +456,7 @@ export type SchemaObject = {
       type: "object";
       properties?: { [name: string]: SchemaObject | ReferenceObject };
       additionalProperties?:
-        | boolean
-        | Record<string, never>
-        | SchemaObject
-        | ReferenceObject;
+        boolean | Record<string, never> | SchemaObject | ReferenceObject;
       required?: string[];
       allOf?: (SchemaObject | ReferenceObject)[];
       anyOf?: (SchemaObject | ReferenceObject)[];
