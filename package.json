@@ -17,7 +17,7 @@
     "test:bun": "bun test",
     "test:deno": "deno test --allow-env --allow-read --allow-net --allow-sys --no-check",
     "test:node": "node --test",
-    "validate:ts": "tsc --noEmit --noImplicitAny --target es2023 --esModuleInterop --moduleResolution node16 --module node16 --allowImportingTsExtensions test/typescript-validate.ts"
+    "validate:ts": "tsc --types node --ignoreConfig --noEmit --noImplicitAny --target es2023 --esModuleInterop --moduleResolution node16 --module node16 --allowImportingTsExtensions test/typescript-validate.ts"
   },
   "prettier": {
     "plugins": [
@@ -63,7 +63,7 @@
     "prettier": "3.6.2",
     "prettier-plugin-packagejson": "^2.2.9",
     "tsx": "^4.19.3",
-    "typescript": "^5.0.0",
+    "typescript": "^7.0.0",
     "vitest": "^4.0.0"
   },
   "engines": {
