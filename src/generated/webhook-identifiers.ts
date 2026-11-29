@@ -26,7 +26,8 @@ export type EventPayloadMap = {
     | WebhookEventDefinition<"code-scanning-alert-created">
     | WebhookEventDefinition<"code-scanning-alert-fixed">
     | WebhookEventDefinition<"code-scanning-alert-reopened">
-    | WebhookEventDefinition<"code-scanning-alert-reopened-by-user">;
+    | WebhookEventDefinition<"code-scanning-alert-reopened-by-user">
+    | WebhookEventDefinition<"code-scanning-alert-updated-assignment">;
   commit_comment: WebhookEventDefinition<"commit-comment-created">;
   create: WebhookEventDefinition<"create">;
   custom_property:
@@ -37,6 +38,7 @@ export type EventPayloadMap = {
   custom_property_values: WebhookEventDefinition<"custom-property-values-updated">;
   delete: WebhookEventDefinition<"delete">;
   dependabot_alert:
+    | WebhookEventDefinition<"dependabot-alert-assignees-changed">
     | WebhookEventDefinition<"dependabot-alert-auto-dismissed">
     | WebhookEventDefinition<"dependabot-alert-auto-reopened">
     | WebhookEventDefinition<"dependabot-alert-created">
@@ -90,18 +92,25 @@ export type EventPayloadMap = {
   issue_comment:
     | WebhookEventDefinition<"issue-comment-created">
     | WebhookEventDefinition<"issue-comment-deleted">
-    | WebhookEventDefinition<"issue-comment-edited">;
+    | WebhookEventDefinition<"issue-comment-edited">
+    | WebhookEventDefinition<"issue-comment-pinned">
+    | WebhookEventDefinition<"issue-comment-unpinned">;
   issue_dependencies:
     | WebhookEventDefinition<"issue-dependencies-blocked-by-added">
     | WebhookEventDefinition<"issue-dependencies-blocked-by-removed">
     | WebhookEventDefinition<"issue-dependencies-blocking-added">
     | WebhookEventDefinition<"issue-dependencies-blocking-removed">;
+  issue_relates_to:
+    | WebhookEventDefinition<"issue-relates-to-added">
+    | WebhookEventDefinition<"issue-relates-to-removed">;
   issues:
     | WebhookEventDefinition<"issues-assigned">
     | WebhookEventDefinition<"issues-closed">
     | WebhookEventDefinition<"issues-deleted">
     | WebhookEventDefinition<"issues-demilestoned">
     | WebhookEventDefinition<"issues-edited">
+    | WebhookEventDefinition<"issues-field-added">
+    | WebhookEventDefinition<"issues-field-removed">
     | WebhookEventDefinition<"issues-labeled">
     | WebhookEventDefinition<"issues-locked">
     | WebhookEventDefinition<"issues-milestoned">
@@ -116,9 +125,11 @@ export type EventPayloadMap = {
     | WebhookEventDefinition<"issues-unpinned">
     | WebhookEventDefinition<"issues-untyped">;
   label:
+    | WebhookEventDefinition<"label-archived">
     | WebhookEventDefinition<"label-created">
     | WebhookEventDefinition<"label-deleted">
-    | WebhookEventDefinition<"label-edited">;
+    | WebhookEventDefinition<"label-edited">
+    | WebhookEventDefinition<"label-unarchived">;
   marketplace_purchase:
     | WebhookEventDefinition<"marketplace-purchase-cancelled">
     | WebhookEventDefinition<"marketplace-purchase-changed">
@@ -215,6 +226,7 @@ export type EventPayloadMap = {
     | WebhookEventDefinition<"pull-request-reopened">
     | WebhookEventDefinition<"pull-request-review-request-removed">
     | WebhookEventDefinition<"pull-request-review-requested">
+    | WebhookEventDefinition<"pull-request-stacked">
     | WebhookEventDefinition<"pull-request-synchronize">
     | WebhookEventDefinition<"pull-request-unassigned">
     | WebhookEventDefinition<"pull-request-unlabeled">
@@ -269,6 +281,8 @@ export type EventPayloadMap = {
   secret_scanning_alert:
     | WebhookEventDefinition<"secret-scanning-alert-assigned">
     | WebhookEventDefinition<"secret-scanning-alert-created">
+    | WebhookEventDefinition<"secret-scanning-alert-metadata-created">
+    | WebhookEventDefinition<"secret-scanning-alert-metadata-removed">
     | WebhookEventDefinition<"secret-scanning-alert-publicly-leaked">
     | WebhookEventDefinition<"secret-scanning-alert-reopened">
     | WebhookEventDefinition<"secret-scanning-alert-resolved">
