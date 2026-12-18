@@ -56,7 +56,7 @@
     "@octokit/tsconfig": "^4.0.0",
     "@types/express": "^5.0.1",
     "@types/node": "^22.0.0",
-    "@vitest/coverage-v8": "^4.0.0",
+    "@vitest/coverage-v8": "^5.0.0",
     "esbuild": "^0.28.0",
     "express": "^5.1.0",
     "get-port": "^7.1.0",
@@ -65,7 +65,7 @@
     "tsx": "^4.19.3",
     "typescript": "^7.0.0",
     "vite": "^8.4.0",
-    "vitest": "^4.0.0"
+    "vitest": "^5.0.0"
   },
   "engines": {
     "node": ">= 20"
