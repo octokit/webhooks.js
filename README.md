@@ -74,16 +74,18 @@ source.onmessage = (event) => {
   const webhookEvent = JSON.parse(event.data);
   webhooks
     .verifyAndReceive({
-      id: webhookEvent["x-request-id"],
+      id: webhookEvent["x-github-delivery"],
       name: webhookEvent["x-github-event"],
-      signature: webhookEvent["x-hub-signature"],
+      signature: webhookEvent["x-hub-signature-256"],
       payload: JSON.stringify(webhookEvent.body),
     })
     .catch(console.error);
 };
 ```
 
-`EventSource` is a native browser API and can be polyfilled for browsers that don’t support it. In node, you can use the [`eventsource`](https://github.com/EventSource/eventsource) package: install with `npm install eventsource`, then `import EventSource from "eventsource";)`
+GitHub [reuses the delivery ID on redelivery](https://docs.github.com/en/webhooks/using-webhooks/best-practices-for-using-webhooks#use-the-x-github-delivery-header). If your handler queues work, use `id` to check whether you already queued that delivery.
+
+Browsers provide `EventSource`. In Node.js, install the [`eventsource`](https://github.com/EventSource/eventsource) package with `npm install eventsource` and use `import { EventSource } from "eventsource";`.
 
 ## API
 
@@ -230,7 +232,7 @@ webhooks.verifyAndReceive({ id, name, payload, signature });
         </em>
       </td>
       <td>
-        Unique webhook event request id
+        For GitHub webhooks, the value of the <code>X-GitHub-Delivery</code> header.
       </td>
     </tr>
     <tr>
@@ -315,7 +317,7 @@ webhooks.receive({ id, name, payload });
         </em>
       </td>
       <td>
-        Unique webhook event request id
+        For GitHub webhooks, the value of the <code>X-GitHub-Delivery</code> header.
       </td>
     </tr>
     <tr>
